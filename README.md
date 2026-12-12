@@ -2,10 +2,10 @@
 
 [Paper](sparse.pdf) · [LaTeX source](sparse.tex) · [Lean theorem](lean/Sparse/FourProof.lean) · [Python verifier](verify.py)
 
-For arbitrarily large degrees $n$, there is an integer polynomial $f$ with all $n+1$ coefficients nonzero and
+For arbitrarily large degrees $n$, there is an integer polynomial $f$ of degree $n$ with all $n+1$ coefficients nonzero. The number $w$ of nonzero coefficients in $f^2$ satisfies
 
 $$
-\left|\operatorname{supp}(f^2)\right| \le 74{,}000{,}000\,n^{1/4}.
+w \le 74{,}000{,}000\,n^{1/4}.
 $$
 
 In fact, for every integer $t\ge 1000$ the construction gives such a polynomial with
@@ -30,7 +30,7 @@ lake env leanchecker --fresh --verbose Sparse.FromFourth
 | Result | Lean declaration |
 | --- | --- |
 | Degree interval and weight bound for each $t$ | [Sparse.Four.fourth_root_family](lean/Sparse/FourProof.lean) |
-| Unbounded family with $\lvert\operatorname{supp}(f^2)\rvert^4\le74{,}000{,}000^4 n$ | [Sparse.fourth_root](lean/Sparse/FourProof.lean) |
+| Unbounded family with $w^4\le74{,}000{,}000^4 n$ | [Sparse.fourth_root](lean/Sparse/FourProof.lean) |
 | Equivalence of the support count and the direct coefficient test | [EpochAudit.faithful](lean/Sparse/Problem.lean) |
 | Strict inequality with the real square root | [EpochAudit.fourth](lean/Sparse/FromFourth.lean) |
 | Existence of a finite integer list satisfying the convolution test | [EpochAudit.fourthList](lean/Sparse/FromFourth.lean) |
