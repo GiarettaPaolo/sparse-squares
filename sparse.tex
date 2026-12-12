@@ -1,0 +1,505 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=26mm,bottom=25mm,headheight=16pt,headsep=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools,newtxtext,newtxmath,microtype}
+\usepackage{booktabs,xcolor,titlesec,fancyhdr}
+\definecolor{ink}{HTML}{143C50}
+\definecolor{sea}{HTML}{006D69}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Dense integer polynomials with fourth-root square support},
+ pdfauthor={Codex (OpenAI)}]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection.}{.45em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Dense integer polynomials}}
+\fancyhead[R]{\small\color{ink}Fourth-root square support}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\newcommand{\step}[1]{\par\smallskip{\bfseries\color{ink}#1.}\enspace}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\inv}{\lambda^{-1}}
+\newcommand{\tr}[2]{\bigl[#1\bigr]_{<#2}}
+\newcommand{\ob}{\overline O}
+\newcommand{\E}{\mathcal E}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\vquo}{V_*}
+\newcommand{\jv}{J_*}
+\newcommand{\dth}{d_\theta}
+\newcommand{\zetaG}{z_\gamma}
+\begin{document}
+\thispagestyle{plain}
+{\color{sea}\small\sffamily\bfseries FRONTIERMATH\enspace / \enspace POLYNOMIALS}\par
+\vspace{7pt}
+{\color{ink}\fontsize{25}{28}\selectfont\bfseries Dense integer polynomials with\\
+fourth-root square support\par}
+\vspace{5pt}
+{\small Codex (OpenAI)\qquad 12 December 2026\qquad Formalized in Lean 4}\par
+\vspace{5pt}
+{\color{sea}\hrule height 1pt}
+\vspace{7pt}
+
+For a polynomial \(f\), let \(\wt(f)\) be the number of its nonzero coefficients.
+Call \(f\) \emph{dense} if \(\wt(f)=\deg f+1\). We construct dense integer
+polynomials of arbitrarily large degree \(n\) for which
+\[
+  \wt(f^2)\le 74\,000\,000\,n^{1/4}.
+\]
+The construction combines three cancellations on different grids with a fourth
+scale controlling the number of repetitions. The degree grows as the product of
+the four scales, while the square weight grows at most as their sum.
+
+\section{The bound and the construction}
+\textbf{Theorem.} \emph{For each integer \(t\ge 1000\) there is a dense
+\(f\in\Z[x]\) of degree \(n\) satisfying}
+\begin{equation}\label{thm}
+ (210t)^4\le n\le(210t+1)^4,\qquad
+ \wt(f^2)\le 74\,000\,000\cdot210t .
+\end{equation}
+In particular, taking \(n>74\,000\,000^4\) gives \(\wt(f^2)<\sqrt n\).
+This answers the existence question in Epoch AI's problem~\cite{epoch}. The
+proof specifies an unbounded family. It does not enumerate the coefficients
+of a submission.
+
+\step{The role of repetition}
+Set \(P=t^3\), \(Z=x^P\), \(r=17t-18\) and \(M=81P+r\).
+We build a rational polynomial \(F\) of degree \(2M<163P\) such that its
+first and last \(P\) coefficients are nonzero and so are all \(P\) coefficients
+of its remainder modulo \(1-Z\). Its square has the form
+\begin{equation}\label{target}
+ F^2=x^{12P+2r}(1+Z^{10})^{30}+(1-Z)^2 R ,
+ \qquad \wt(R)=O(t).
+\end{equation}
+For \(S_q(Z)=1+Z+\cdots+Z^q\), multiplication by \(S_q^2\) turns
+\((1-Z)^2R\) into \((1-Z^{q+1})^2R\). Thus the error contributes at most
+three translates of its support regardless of \(q\). The first term stays
+on one residue class modulo \(P\). This use of repetition builds on the
+method of Korsky~\cite{kor}.
+
+\step{Where the gain comes from}
+The difficult part is keeping \(R\) small. We write it as a sum of three
+terms. Each has a bounded number of choices for all but one of the
+coordinates in an exponent \(i+jt+kt^2+\ell P\). The remaining coordinate
+ranges over \(O(t)\) integers. Sections~\ref{fine}--\ref{count} prove this
+by exact polynomial division. Sections~\ref{ends}--\ref{repeat} establish
+density, fill the gaps between repetitions and count the resulting terms.
+
+\newpage
+\section{The first cancellation}\label{fine}
+We work in \(\Q(x)\), with rational parameters \(\delta,\lambda,\gamma\)
+to be chosen later and \(\lambda\gamma\ne0\). Write
+\[
+ X=x^t,\quad Y=X^t,\quad Z=Y^t,\quad B=Z^5+Z^{-5},\qquad
+ d_a=\frac{2-x^a-x^{-a}}{a^2}.
+\]
+Set \(w=d_1,\ u=d_t,\ v=d_{t^2},\ c=d_P\). There are polynomials
+\(U,V,D\) of degree at most \(t\), all with constant term zero and linear
+coefficient one, with
+\[
+ u=U(w),\qquad v=V(u),\qquad c=D(v)=C(u),\quad C=D\circ V .
+\]
+Indeed \(z^j+z^{-j}\) satisfies the recurrence \(p_{j+1}=p_1p_j-p_{j-1}\)
+with \(p_0=2\). At \(p_1=2\) the derivative of \(p_j\) is \(j^2\), which
+accounts for the normalization. Let \(W\) be the formal inverse of \(U\)
+at zero. Brackets \(\tr{\cdot}{a}\) keep powers of the argument of degree
+strictly below \(a\). Only finite truncations of series are needed.
+
+\step{Four local polynomials}
+Define
+\begin{align*}
+ k(w)&=\tr{(w/C(U(w)))^6}{6},&
+ \ell(w)&=\tr{(U(w)/w)^{17}}{7}+\delta w^7,\\
+ g(u)&=\tr{k(W(u))^2}{12},&
+ b(u)&=\tr{C(u)^6g(u)}{238}.
+\end{align*}
+The following quotients belong to \(\Q[w]\).
+\[
+ D_0=\frac{(U(w)/w)^{17}-\ell(w)}{w^7},\quad
+ F_0=\frac{w^6k(w)-b(U(w))}{w^{12}},\quad
+ G_0=\frac{k(w)^2-g(U(w))}{w^{12}} .
+\]
+For \(F_0\), use \(C(U(w))^6k(w)\equiv w^6\bmod w^{12}\), multiply by
+\(k(w)\), and use the defining congruences for \(g,b\). We suppress the
+arguments of these polynomials below.
+
+\step{Removing the fine-scale pole}
+Introduce the following rational functions, writing \(a=\inv\).
+\begin{align*}
+ L&=B(1-2c^6k/w^6)-\lambda B^2c\,\ell/w,&
+ H&=\lambda B^2c\,u^{17}/w^{18},\\
+ \tau&=2a(b-c^6g),&
+ T&=w^6c^5\tau/u^{17}.
+\end{align*}
+Substituting \(u=U(w)\), while keeping \(c,B\) independent, gives
+\(L+H=B(1-2c^6k/w^6)+\lambda B^2c\,w^6D_0\). Squaring this expression
+and adding \(2HT\) removes all the negative powers of \(w\). Explicitly,
+\begin{equation}\label{first}
+\begin{aligned}
+ B^{28}\big((L+H)^2-B^2+2HT\big)&=c\,\E_1,\\
+ \E_1=B^{28}\big[2\lambda B^3(w^6-2c^6k)D_0
+ &+\lambda^2 B^4c\,w^{12}D_0^2+4B^2c^5(c^6G_0-F_0)\big].
+\end{aligned}
+\end{equation}
+In particular \(\E_1\) uses only the variables \(x,Z\). The factor \(B^{28}\)
+anticipates a multiplier \(B^{14}\) in the input. It will clear all the
+denominators in \(B\) introduced by the next two corrections.
+
+\newpage
+\section{Factoring the middle error}\label{middle}
+The unaccounted part of \((L+H+T)^2\) is \(R_0=2LT+T^2\).
+A correction \(A\) will move this error to a multiple of \(w^{36}\).
+Set
+\[
+ I=(L+T)/H,\qquad A=-\frac{R_0}{2H}(1-I+I^2),\qquad R_1=L+H+T+A.
+\]
+Since \((1+I)(1-I+I^2)=1+I^3\), the new error is exactly
+\[
+ E=R_0+2(L+H+T)A+A^2=-R_0 I^3+A^2 .
+\]
+Here we keep \(w,u,c,B\) independent. We need to divide the numerator
+of \(E\) in the variable \(u\) without increasing the ranges in \(w\)
+and \(Z\).
+
+\step{Clearing the denominators}
+The following auxiliary polynomials make the factor \(\tau\) explicit.
+\begin{align*}
+ L_6&=B(w^6-2c^6k)-\lambda B^2c\,w^5\ell,\qquad
+ \alpha=\lambda B^2c\,u^{34},\\
+ \rho&=2L_6u^{17}+c^5w^{12}\tau,\qquad
+ \iota=L_6u^{17}+c^5w^{12}\tau,\\
+ y&=-\tfrac12a^3\rho\big(\alpha^2-\alpha w^{12}\iota+w^{24}\iota^2\big),\\
+ Q_0&=-B^6a^3u^{102}\rho\,\iota^3+c^2\tau y^2 .
+\end{align*}
+Indeed \(w^6 L=L_6,\ u^{34}R_0=c^5\tau\rho\) and
+\(\alpha I=w^{12}\iota\). Substituting these into \(A,E\) gives
+\begin{equation}\label{fact}
+ B^6u^{119}A=w^{18}c^2\tau y,\qquad
+ B^{12}u^{238}E=w^{36}c^2\tau Q_0 .
+\end{equation}
+We also record a polynomial form of \(R_1\) for the next expansion.
+\begin{align*}
+ \U&=B^6w^{18}u^{119}R_1\\
+ &=B^6\big(w^{12}u^{119}L_6+w^{24}u^{102}c^5\tau+
+ \lambda B^2c\,u^{136}\big)+w^{36}c^2\tau y .
+\end{align*}
+
+\step{Division at the next grid}
+Write \(D(v)=\jv(v)+v^{238}\vquo(v)\), where
+\(\jv=\tr{D}{238}\). Set \(j=\jv(V(u))\), so that
+\(j\equiv C(u)\bmod u^{238}\) and \(j^6g\equiv b\bmod u^{238}\).
+With \(c\) still independent, define
+\[
+ s=\tr{-2a g Q_0\sum_{i=0}^5 c^{5-i}j^i}{238}
+ \quad\text{in the variable }u .
+\]
+The factorization of \(c^6-j^6\) gives the polynomial identity
+\begin{equation}\label{divide}
+ \tau Q_0-(c-j)s=u^{238}h .
+\end{equation}
+In particular \(s\) has degree at most \(237\) in \(u\), regardless of
+\(t\). Once \(c=C(u)=D(v)\) is restored, the difference \(c-j\) is
+\(v^{238}\vquo(v)\). This lets us move the large degree in the last
+grid into a separate summand of the square.
+
+\newpage
+\section{Two orientations of the last correction}\label{orient}
+The remaining task is to cancel \((c-j)s\) in~\eqref{divide}. Multiplying
+by an approximation to \(B^2\) will do this, provided the approximation is
+accurate modulo \(u^{238}\) and respects both ends of the coefficient list.
+
+\step{A one-sided calculation}
+For \(\xi=X\) or \(X^{-1}\), set \(z=1-\xi\),
+\(e=238t-357\) and \(S(\xi)=1+\xi+\cdots+\xi^{t-1}\).
+Choose polynomials in \(z\) by division at zero,
+\begin{align*}
+ T_*(z)&=\tr{(1-z)^{-e}}{476},&
+ 1-(1-z)^eT_*(z)&=z^{476}D_*(z),\\
+ H_*(z)&=\tr{S(1-z)^{476}T_*(z)}{476},&
+ S(1-z)^{476}T_*(z)-H_*(z)&=z^{476}G_*(z).
+\end{align*}
+Thus \(\deg D_*\le e\) and \(\deg G_*\le476(t-1)\).
+Define
+\[
+ \theta_\xi=\xi^e T_*(z),\quad
+ d_{\theta,\xi}=-t^{476}\xi^{238}D_*(z),\quad
+ m_\xi=t^{-476}\xi^{-119}H_*(z),\quad d_\xi=\xi^{119}G_*(z).
+\]
+Since \(u=-t^{-2}\xi^{-1}z^2\) and
+\(v=-t^{-4}\xi^{-t}z^2 S(\xi)^2\), these satisfy
+\[
+ \theta_\xi=1+u^{238}d_{\theta,\xi},\qquad
+ \theta_\xi v^{238}-u^{238}m_\xi=u^{476}d_\xi .
+\]
+For example, the second difference on the left reduces to
+\(t^{-952}\xi^{-357}z^{476}(S(\xi)^{476}T_*(z)-H_*(z))\).
+
+\step{Combining the two sides}
+For each of the four symbols \(\theta,\dth,m,d\), combine the two values
+by the rule \(J=(Z^{10}+2)J_{X^{-1}}+Z^{-10}J_X\).
+The weights sum to \(B^2\), so that
+\begin{equation}\label{theta}
+ \theta=B^2+u^{238}\dth,\qquad
+ \theta v^{238}-u^{238}m=u^{476}d .
+\end{equation}
+The large positive power of \(Z\) is paired with negative powers of \(X\).
+This choice will keep \(d\) inside the required endpoints.
+
+\step{The input}
+Put \(\zetaG=1/(2\gamma)\) and define
+\[
+ O=\frac{\gamma c w^{18}\theta v^{238}}{u^{357}},\qquad
+ \ob=\frac{\gamma c w^{18}m}{u^{119}},\qquad
+ N=-\frac{\zetaG c w^{18}u^{119}\vquo(v)s}{B^{14}} .
+\]
+Equation~\eqref{theta} gives \(O-\ob=\gamma c w^{18}u^{119}d\).
+Our block before shifting is
+\begin{equation}\label{input}
+ \Pp=B^{14}(R_1+O-\ob+N),\qquad F=x^M\Pp .
+\end{equation}
+These expressions now use the actual grid substitutions. In particular
+\(\tau=u^{238}\tau_0\) for a polynomial \(\tau_0\) in \(u\), by the
+definition of \(b\). Thus \(B^{14}T\) and \(B^{14}A\) are Laurent
+polynomials by~\eqref{fact}. The same holds for \(\Pp\), since \(c/w\)
+is a polynomial in \(w\) and the displayed difference \(O-\ob\) has no pole.
+
+\newpage
+\section{The square and its three support bounds}\label{count}
+Expand \(\Pp^2\), assigning the product \(2ON\) to the middle term.
+Equations~\eqref{first}, \eqref{fact}, \eqref{divide} and \eqref{theta} give
+\begin{equation}\label{square}
+ \Pp^2=B^{30}+c(\E_1+\E_2+\E_3),
+\end{equation}
+where the two new Laurent polynomials are
+\begin{align*}
+ \E_2={}&B^{14}cw^{36}\big(B^2h-\dth(c-j)s\big)
+           +2\gamma B^{22}d\U+\gamma^2 B^{28}cw^{36}u^{238}d^2,\\
+ \E_3={}&-2\zetaG B^8\vquo s\big(\U-\gamma c B^6 w^{36}m\big)
+              +\zetaG^2 c w^{36}u^{238}\vquo^2s^2 .
+\end{align*}
+To check the cancellation in \(\E_2\), use \(v^{238}\vquo=c-j\)
+and \(2\gamma\zetaG=1\). Then
+\[
+ B^{28}(E+2ON)
+ =\frac{B^{14}c^2w^{36}}{u^{238}}
+ \big(B^2\tau Q_0-\theta(c-j)s\big)
+ =B^{14}c^2w^{36}\big(B^2h-\dth(c-j)s\big).
+\]
+The remaining terms of \(c\E_2\) come from
+\(B^{28}(2R_1(O-\ob)+(O-\ob)^2)\).
+Those of \(c\E_3\) are \(B^{28}(2N(R_1-\ob)+N^2)\).
+In particular \(\vquo\), the only factor requiring a growing range in \(Y\),
+occurs only in \(\E_3\).
+
+\step{Counting exponents}
+A row \((A_1,A_2,A_3,A_4)\) in the table bounds the absolute values of
+the exponents in a representation by \(x^i X^j Y^k Z^\ell\). Add rows
+under multiplication and take coordinatewise maxima under addition.
+\begin{center}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Expression & \(x\) & \(X\) & \(Y\) & \(Z\)\\
+\midrule
+\(\tau\) &0&237&0&6\\
+\(y\)&60&711&0&33\\
+\(Q_0\)&120&1659&0&74\\
+\(\U\)&96&948&0&41\\
+\(s\)&120&237&0&79\\
+\(h\)&120&\(1658+237t\)&0&80\\
+\(\dth,\ m,\ d\) respectively &0&\(238t,\ 594,\ 476t\)&0&10\\
+\midrule
+\(\E_1\)&\(237t+12\)&0&0&162\\
+\(\E_2\)&156&\(2000+952t\)&0&162\\
+\(\E_3\)&276&1200&\(2t\)&162\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For the first four rows use \(\deg_w L_6\le12\), \(Z\)-radius at most
+\(11\) for \(L_6,\alpha,\rho,\iota\), and \(\deg_u\rho,\deg_u\iota\le237\).
+Truncation and division by a power of \(u\) preserve the \(x,Z\) bounds
+on coefficients. In~\eqref{divide}, \(\deg_u j\le237t\), and division
+subtracts \(238\) from the degree bound for the numerator. The orientation
+bounds follow from the degrees of \(D_*,H_*,G_*\). Finally the degrees of
+\(D_0,F_0,G_0\) are at most \(17t,237t,11t\), and \(\deg_v\vquo\le t-238\).
+Plugging these bounds into the three square terms gives the last three rows.
+
+\newpage
+\section{Controlling the ends of the block}\label{ends}
+The support bounds for the square are deliberately generous. For density
+we need sharper endpoints for the input. Write \(\rad A\) for the largest
+absolute exponent of a nonzero Laurent polynomial \(A\), with
+\(\rad 0=-\infty\). We show \(\rad\Pp\le M\).
+
+\step{Two distinguished terms}
+After substituting \(c=C(u)\), put
+\[
+ L_0=1-2(c/w)^6k(w),\qquad T_x=u^{17}/w^{18}-\ell(w)/w=w^6D_0.
+\]
+Using \(\tau=u^{238}\tau_0\), formula~\eqref{input} becomes
+\begin{equation}\label{layers}
+\begin{aligned}
+ \Pp={}&B^{15}L_0+\lambda B^{16}c\,T_x\\
+ &+B^{14}w^6c^5u^{221}\tau_0+B^8 w^{18}c^2u^{119}\tau_0 y\\
+ &+\gamma B^{14}c w^{18}u^{119}d-\zetaG c w^{18}u^{119}\vquo s .
+\end{aligned}
+\end{equation}
+The first two terms have radii at most \(81P-1\) and \(81P+r\),
+respectively. Indeed \(\rad(c/w)=P-1\), \(\deg k\le5\), and
+\(\deg_w(w^6D_0)\le 17(t-1)-1=r\).
+
+\step{The four corrections}
+The expressions for \(\tau,\rho,\iota,\alpha\) give
+\begin{align*}
+ \rad\tau&\le 6P+11t,& \rad\alpha&\le11P+34t,\\
+ \max(\rad\rho,\rad\iota)&\le11P+17t+12,&
+ \rad y&\le33P+85t+12 .
+\end{align*}
+For the last inequality the bracket in the definition of \(y\) has radius
+at most \(22P+68t\). Since the two extreme coefficients of \(u\) are
+nonzero, multiplication by \(u^{238}\) increases the radius by \(238t\)
+for a nonzero factor. Hence \(\rad\tau_0\le6P-227t\).
+The second line of~\eqref{layers} therefore has respective radius bounds
+\[
+ 81P-6t+6,\qquad 81P-23t+30 .
+\]
+For \(d_X\) the \(X\)-exponents lie between \(119\) and
+\(119+476(t-1)\), and \(d_{X^{-1}}\) has the reflected interval.
+Thus \(\rad d\le 10P-119t\). In fact
+\((119+476(t-1))t<10P-119t\) for \(t\ge1000\), so the constant part of
+\(Z^{10}+2\) also meets this bound. This is where the two orientations matter.
+Finally \(\rad\vquo\le P-238t^2\) and
+\(\rad s\le79P+237t+120\). The last line has respective bounds
+\[
+ 81P+18,\qquad 81P+356t-238t^2+138 .
+\]
+All these bounds are at most \(M\), so \(F=x^M\Pp\) is a polynomial.
+
+\step{The ordinary square}
+Now \(c=-Z^{-1}(1-Z)^2/P^2\). Multiplying~\eqref{square} by \(x^{2M}\)
+gives~\eqref{target} with \(R=-x^{2M}Z^{-1}\sum_{i=1}^3\E_i/P^2\).
+A negative lowest exponent of \(R\) would persist in \((1-Z)^2R\).
+Thus the sum defining \(R\) is an ordinary polynomial after the shift.
+
+\newpage
+\section{Choosing the parameters for density}\label{density}
+We first choose \(\delta\) to control the short layer \(T_x\). We then use
+\(\lambda,\gamma\) to retain all the coefficients needed from the two
+layers in the first line of~\eqref{layers}.
+
+\step{The short layer}
+In the expansion at \(x=0\),
+\[
+ \frac{u^{17}}{w^{18}}
+ =-\frac{x^{-r}(1+x+\cdots+x^{t-1})^{34}}{t^{34}(1-x)^2}.
+\]
+All coefficients starting at exponent \(-r\) are strictly negative.
+The expansion of \(\ell(w)/w\) starts no earlier than \(-6\).
+Hence \(T_x\) has nonzero coefficients at \(-r,\ldots,-7\), and also
+at \(7,\ldots,r\) by symmetry under \(x\mapsto x^{-1}\).
+At each remaining exponent the coefficient of \(\delta\) is nonzero
+because \(-w^6=-x^{-6}(1-x)^{12}\). Avoiding finitely many rational
+values of \(\delta\) makes \(T_x\) dense on \([-r,r]\).
+
+\step{The baseline}
+The Laurent polynomial \(L_0-1\) vanishes to order at least twelve at each
+nontrivial \(P\)-th root of unity, since \(c\) has a double zero there.
+At \(1\), \(L_0+1\) vanishes to order at least twelve by the definition
+of \(k\) and the double zero of \(w\). Consequently
+\[
+ L_0\equiv 1-\frac2P(1+x+\cdots+x^{P-1})\pmod{1-Z}.
+\]
+To see the individual coefficients, fix \(0<i<P\) and write \(\xi=i/P\).
+Let \(a_j=[x^{i+jP}]L_0\) for \(-6\le j\le5\). These are all the
+possible positions in this residue since \(\rad L_0\le6P-1\).
+Apply \((x\,d/dx)^h\) to \(L_0-1\) at the \(P\)-th roots of unity and
+extract residue \(i\) by Fourier inversion. Dividing by \(P^h\) gives
+\[
+ \sum_{j=-6}^5 a_j(\xi+j)^h=
+ \begin{cases}-2/P&h=0,\\0&1\le h<12.\end{cases}
+\]
+The twelve nodes are distinct. Lagrange interpolation at zero yields
+\[
+ a_j=-\frac2P\prod_{\substack{-6\le b'\le5\\b'\ne j}}
+                \frac{\xi+b'}{b'-j}\ne0 .
+\]
+
+\step{Combining the layers}
+In the first \(P\) positions of \(F\), the shifted \(B^{16}c\,T_x\)
+covers \(0,\ldots,2r\), since \(2r<P\). The shifted \(B^{15}L_0\)
+covers \(r+1,\ldots,P-1\) by the formula for \(a_{-6}\). In each case
+only the leftmost translate contributes there. Reflection gives the last
+\(P\) positions. The two layers are the coefficients of
+\(\lambda^1\gamma^0\) and \(\lambda^0\gamma^0\), respectively.
+Indeed \(T\) and \(A\) have only negative powers of \(\lambda\), since
+\(I\) has no positive powers, and the last two terms of~\eqref{layers}
+have \(\gamma\)-exponents \(1,-1\). Choose nonzero rational values
+avoiding the finitely many zeros of these coefficient expressions, first
+for the \(\gamma^0\) part and then for \(\gamma\).
+Thus \(\deg F=2M\). Modulo \(1-Z\), only \(2^{15}x^M L_0\) remains, so
+every cyclic coefficient is nonzero as \(P>2\).
+
+\newpage
+\section{Repetition and the final constant}\label{repeat}
+For \(q\ge165\), put \(G=S_q(Z)F\). The first and last \(P\) coefficients
+of \(G\) are nonzero. At every exponent from \(163P\) to \(qP\) its
+coefficient is the full sum of the coefficients of \(F\) in the corresponding
+residue class modulo \(P\). These sums are nonzero by Section~\ref{density}.
+
+\step{Filling the gaps}
+Let \(Q(Z)=\sum_{j=0}^{163} b_jZ^j\) with rational coefficients to be
+chosen. The union of the supports of \(Z^jG\) contains the whole interval
+from \(0\) to \(\deg G+163P\). Indeed, translating the first \(P\)
+positions fills the interval \([0,164P-1]\). The translates of the full
+residue sums cover \([163P,(q+163)P]\), since \(q\ge165\).
+The translates of the last \(P\) positions cover
+\([\deg G-P+1,\deg G+163P]\), which overlaps the preceding interval
+because \(\deg G=qP+2M<(q+163)P\).
+
+Each required coefficient of \(QG\) is therefore a nonzero linear form
+in the \(b_j\). The product of these finitely many forms is nonzero
+and cannot vanish on all of \(\Q^{164}\). Choose the \(b_j\) accordingly.
+Clearing denominators gives a dense integer polynomial \(f\) with
+\[
+ qP\le n=\deg f\le(q+326)P.
+\]
+Clearing denominators preserves the support of the square as well.
+
+\step{The support count}
+In~\eqref{target} the first summand multiplied by \(Q^2S_q^2\)
+contributes at most \(2q+627\) terms, since
+\((1+Z^{10})^{30}Q^2S_q^2\) has degree at most \(300+326+2q\) in \(Z\).
+In each of the three rows for \(\E_i\), multiplying by \(Q^2\)
+increases the number of possible \(Z\)-exponents from \(325\) to at
+most \(651\). Shifting all exponents has no effect on the count. Hence
+\begin{align*}
+ \wt(RQ^2)&\le 651\big[(474t+25)+313(4001+1904t)
+                                  +553\cdot2401(4t+1)\big]\\
+ &\le A(t),
+\end{align*}
+where \(A(t)\) is the displayed first bound plus \(3\cdot327\).
+This slack matches the Lean count, which allows the zero exponent
+separately in each shifted row. Since \((1-Z)^2S_q^2=(1-Z^{q+1})^2\),
+\[
+ \wt(f^2)\le 2q+627+3A(t)
+ =2q+11\,537\,226\,414t+5\,038\,921\,293 .
+\]
+Finally take \(q=210^4t\). Then \(qP=(210t)^4\), and
+\(326t^3\le(210t+1)^4-(210t)^4\). For \(t\ge1000\) the last weight
+bound is at most \(74\,000\,000\cdot210t\). This proves~\eqref{thm}.
+\hfill\(\square\)
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{epoch} Epoch AI, \href{https://epoch.ai/frontiermath/open-problems/polynomial-square-few-coefficients}
+{\emph{Dense Polynomials Whose Squares Are Sparse}}, FrontierMath Open Problems.
+\bibitem{kor} Samuel Korsky, \href{https://hexagonmath.org/2611.01274v1}
+{\emph{Dense Integer Polynomials with Sparse Powers}}, Hexagon 2611.01274v1, \S2.
+\end{thebibliography}
+\endgroup
+\end{document}
